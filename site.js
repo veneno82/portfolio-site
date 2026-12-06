@@ -91,9 +91,10 @@
     });
 
     const COMMANDS = {
-      help: () => 'commands:\n  home   - back to portfolio\n  notes  - open notes\n  github - open github\n  clear  - clear output\n  close  - close palette',
+      help: () => 'commands:\n  home   - back to portfolio\n  notes  - open notes\n  chat   - open chat\n  github - open github\n  clear  - clear output\n  close  - close palette',
       home:  () => { window.location.href = '/'; return ''; },
       notes: () => { window.location.href = '/tool/notes'; return ''; },
+      chat:  () => { window.location.href = '/tool/chat'; return ''; },
       github: () => { window.open('https://github.com/veneno82', '_blank'); return ''; },
       clear: () => { out.textContent = ''; return ''; },
       close: () => { close(); return ''; }
@@ -173,11 +174,27 @@
     document.execCommand('redo');
   });
 
+  // Asterisk double-tap -> private chat
+  // The asterisk in the middle of the nav still scrolls to the top on one tap; two taps in a row
+  // open /tool/chat, which asks for the notes password first on a device that isn't logged in.
+  function initChatDoor() {
+    document.querySelectorAll('.asterisk-btn').forEach(btn => {
+      btn.style.touchAction = 'manipulation';   // no double-tap zoom on phones
+      let last = 0;
+      btn.addEventListener('click', () => {
+        const now = Date.now();
+        if (now - last < 450) { last = 0; window.location.href = '/tool/chat'; return; }
+        last = now;
+      });
+    });
+  }
+
   // Boot
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { initTerminal(); initFavicon(); });
+    document.addEventListener('DOMContentLoaded', () => { initTerminal(); initFavicon(); initChatDoor(); });
   } else {
     initTerminal();
     initFavicon();
+    initChatDoor();
   }
 })();

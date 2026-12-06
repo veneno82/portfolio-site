@@ -3,6 +3,7 @@
   "cleanUrls": false,
   "rewrites": [
     { "source": "/tool/notes", "destination": "/notes.html" },
+    { "source": "/tool/chat", "destination": "/chat.html" },
     { "source": "/archive", "destination": "/archive.html" },
     { "source": "/login", "destination": "/login.html" },
     { "source": "/project/:id", "destination": "/project.html?id=:id" }
@@ -10,6 +11,7 @@
   "redirects": [
     { "source": "/index.html", "destination": "/", "permanent": false },
     { "source": "/notes.html", "destination": "/tool/notes", "permanent": true },
+    { "source": "/chat.html", "destination": "/tool/chat", "permanent": true },
     { "source": "/archive.html", "destination": "/archive", "permanent": false },
     { "source": "/login.html", "destination": "/login", "permanent": false },
     { "source": "/scrolled/privacy", "destination": "https://getscrolled.app/privacy", "permanent": true },
@@ -21,7 +23,7 @@
   ],
   "headers": [
     {
-      "source": "/(tool/.*|notes\\.html|notes-app\\.js|archive|archive\\.html|login|login\\.html|api/.*)",
+      "source": "/(tool/.*|notes\\.html|notes-app\\.js|chat\\.html|archive|archive\\.html|login|login\\.html|api/.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
         { "key": "Cache-Control", "value": "no-store" }

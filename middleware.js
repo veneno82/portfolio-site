@@ -1,4 +1,5 @@
-// Vercel Routing Middleware: keeps the notes, archive and their APIs private.
+// Vercel Routing Middleware: keeps the notes, archive, chat and their APIs private.
+// (/api/chat is not listed: it checks the login cookie itself, plus a writer token for posting.)
 // (notes-app.js is deliberately not gated: it holds no data, and gating it
 // meant a browser could end up with the login page cached as the script.)
 // Anyone without a valid login cookie gets sent to /login (pages) or a 401 (APIs).
@@ -7,6 +8,7 @@ export const config = {
   matcher: [
     '/tool/:path*',
     '/notes.html',
+    '/chat.html',
     '/archive',
     '/archive.html',
     '/api/notes',
@@ -58,6 +60,7 @@ export default async function middleware(request) {
   let next = url.pathname;
   if (next === '/notes.html') next = '/tool/notes';
   if (next === '/archive.html') next = '/archive';
+  if (next === '/chat.html') next = '/tool/chat';
   return new Response(null, {
     status: 302, headers: { ...headers, Location: '/login?next=' + encodeURIComponent(next) }
   });

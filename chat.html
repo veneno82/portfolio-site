@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>chat · Mauro Brito</title>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script>try{if(localStorage.getItem('mb_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(_){}</script>
+  <style>
+    :root{--fg:#141414;--fg2:#8a8a8e;--paper:#fdfdfb;--bar:rgba(253,253,251,.82);--border:rgba(0,0,0,.08);
+      --me:#3478f6;--me-fg:#fff;--them:#ececef;--accent:#3478f6;--code:rgba(0,0,0,.06)}
+    [data-theme="dark"]{--fg:#f0f0f2;--fg2:#8e8e93;--paper:#0e0e10;--bar:rgba(14,14,16,.82);--border:rgba(255,255,255,.1);
+      --me:#2f6fe4;--them:#1e1e22;--accent:#5a9fff;--code:rgba(255,255,255,.09)}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{-webkit-text-size-adjust:100%}
+    body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;
+      background:var(--paper);color:var(--fg);font-size:16px;line-height:1.42;-webkit-font-smoothing:antialiased;min-height:100vh}
+    header{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+      padding:calc(11px + env(safe-area-inset-top)) 16px 11px;background:var(--bar);
+      -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--border)}
+    header a{color:var(--accent);text-decoration:none;font-size:15px;justify-self:start}
+    header h1{font-size:15px;font-weight:600;letter-spacing:-.01em}
+    #updated{justify-self:end;font-size:12px;color:var(--fg2)}
+    main{max-width:720px;margin:0 auto;padding:6px 14px calc(48px + env(safe-area-inset-bottom))}
+    .day{font-size:12px;font-weight:600;color:var(--fg2);text-align:center;margin:26px 0 4px}
+    .stamp{font-size:11px;color:var(--fg2);text-align:center;margin:14px 0 6px}
+    .row{display:flex;margin:2px 0;position:relative}
+    .row.me{justify-content:flex-end}
+    .bubble{max-width:84%;padding:8px 13px;border-radius:19px;overflow-wrap:anywhere}
+    .me .bubble{background:var(--me);color:var(--me-fg);white-space:pre-wrap;border-bottom-right-radius:6px}
+    .them .bubble{background:var(--them);border-bottom-left-radius:6px}
+    .them .bubble.new{box-shadow:0 0 0 1.5px var(--accent)}
+    .row.them.new::before{content:"";position:absolute;left:-10px;top:14px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+    .meta{font-size:11px;color:var(--fg2);margin:3px 8px 10px}
+    .me + .meta{text-align:right}
+    .bubble p{margin:0 0 .55em}
+    .bubble p:last-child,.bubble ul:last-child,.bubble ol:last-child,.bubble .tbl:last-child,.bubble pre:last-child{margin-bottom:0}
+    .bubble p.h{font-weight:600}
+    .bubble ul,.bubble ol{margin:0 0 .55em 1.15em}
+    .bubble li{margin:.12em 0}
+    .bubble li>ul,.bubble li>ol{margin-bottom:0}
+    .bubble strong{font-weight:600}
+    .bubble a{color:var(--accent);text-decoration:none}
+    .me .bubble a{color:inherit;text-decoration:underline}
+    .bubble code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;background:var(--code);padding:.08em .34em;border-radius:5px}
+    .bubble pre{background:var(--code);border-radius:10px;padding:9px 11px;overflow-x:auto;margin:0 0 .55em}
+    .bubble pre code{background:none;padding:0;font-size:.82em;white-space:pre}
+    .tbl{overflow-x:auto;margin:0 0 .55em}
+    .bubble table{border-collapse:collapse;font-size:.86em}
+    .bubble th,.bubble td{text-align:left;padding:3px 10px 3px 0;border-bottom:1px solid var(--border);vertical-align:top}
+    .bubble th{font-weight:600}
+    .typing{display:inline-flex;gap:4px;padding:12px 14px}
+    .typing i{width:7px;height:7px;border-radius:50%;background:var(--fg2);opacity:.35;animation:blink 1.4s infinite both}
+    .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+    @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:.85}}
+    #empty{color:var(--fg2);text-align:center;margin-top:30vh;font-size:15px}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/">‹ home</a>
+    <h1>chat</h1>
+    <span id="updated"></span>
+  </header>
+  <main id="log" role="log" aria-live="polite"></main>
+  <script>
+  (function(){
+    'use strict';
+    const logEl=document.getElementById('log'), updatedEl=document.getElementById('updated');
+    const SEEN_KEY='mb_chat_seen';
+    let lastTs=0, firstLoad=true, fetchedAt=0;
+
+    function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    function inline(s){
+      const codes=[];
+      s=s.replace(/`([^`]+)`/g,(_,c)=>{codes.push(c);return '\u0000'+(codes.length-1)+'\u0000'});
+      s=esc(s);
+      s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(_,t,u)=>'<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>');
+      s=s.replace(/(^|[\s(])(https?:\/\/[^\s<]*[^\s<.,;:!?)\]'"])/g,(_,p,u)=>p+'<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>');
+      s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+      return s.replace(/\u0000(\d+)\u0000/g,(_,i)=>'<code>'+esc(codes[+i])+'</code>');
+    }
+    const LIST=/^(\s*)([-*•]|\d+\.)\s+(.*)$/;
+    function list(items){
+      let h='';const st=[];
+      for(const it of items){
+        while(st.length>it.d+1)h+='</li></'+st.pop()+'>';
+        if(st.length===it.d+1)h+='</li>';
+        while(st.length<it.d+1){const t=it.o?'ol':'ul';h+='<'+t+'>';st.push(t)}
+        h+='<li>'+inline(it.t);
+      }
+      while(st.length)h+='</li></'+st.pop()+'>';
+      return h;
+    }
+    function md(src){
+      const L=String(src).replace(/\r/g,'').split('\n');let h='',i=0;
+      while(i<L.length){
+        const l=L[i];
+        if(/^\s*```/.test(l)){const b=[];i++;while(i<L.length&&!/^\s*```/.test(L[i]))b.push(L[i++]);i++;
+          h+='<pre><code>'+esc(b.join('\n'))+'</code></pre>';continue}
+        if(/^\s*\|/.test(l)){const rows=[];while(i<L.length&&/^\s*\|/.test(L[i]))rows.push(L[i++]);
+          const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+          const body=rows.filter(r=>!/^\s*\|[\s:|-]+\|\s*$/.test(r));
+          h+='<div class="tbl"><table>'+body.map((r,k)=>'<tr>'+cells(r).map(c=>k?'<td>'+inline(c)+'</td>':'<th>'+inline(c)+'</th>').join('')+'</tr>').join('')+'</table></div>';continue}
+        if(LIST.test(l)){const items=[];
+          while(i<L.length&&(LIST.test(L[i])||(items.length&&/^\s{2,}\S/.test(L[i])))){
+            const m=L[i].match(LIST);
+            if(m)items.push({d:Math.min(3,Math.floor(m[1].length/2)),o:/\d/.test(m[2]),t:m[3]});
+            else items[items.length-1].t+=' '+L[i].trim();
+            i++}
+          h+=list(items);continue}
+        if(/^#{1,4}\s+/.test(l)){h+='<p class="h">'+inline(l.replace(/^#{1,4}\s+/,''))+'</p>';i++;continue}
+        if(!l.trim()){i++;continue}
+        const b=[];
+        while(i<L.length&&L[i].trim()&&!/^\s*```|^\s*\||^#{1,4}\s+/.test(L[i])&&!LIST.test(L[i]))b.push(L[i++]);
+        h+='<p>'+b.map(inline).join('<br>')+'</p>';
+      }
+      return h;
+    }
+
+    // times are stored as "YYYY-MM-DD HH:MM" (Central time) and shown as written
+    function parts(t){const m=/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(t||'');return m?m.slice(1).map(Number):null}
+    function clock(t){const p=parts(t);if(!p)return t||'';const h=p[3]%12||12;return h+':'+String(p[4]).padStart(2,'0')+(p[3]<12?' AM':' PM')}
+    function dayName(t){const p=parts(t);if(!p)return '';const d=new Date(p[0],p[1]-1,p[2]);
+      return d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}
+
+    function render(entries){
+      const seen=(function(){try{return localStorage.getItem(SEEN_KEY)||''}catch(_){return ''}})();
+      const nearBottom=window.innerHeight+window.scrollY>=document.body.scrollHeight-80;
+      entries=entries.slice().sort((a,b)=>(a.t||'').localeCompare(b.t||''));
+      if(!entries.length){logEl.innerHTML='<p id="empty">nothing here yet</p>';return}
+      let h='',day='',newest='';
+      for(const e of entries){
+        const d=(e.t||'').slice(0,10);
+        if(d!==day){day=d;h+='<div class="day">'+esc(dayName(e.t))+'</div>'}
+        h+='<div class="stamp">'+esc(clock(e.t))+'</div>';
+        h+='<div class="row me"><div class="bubble">'+esc(e.prompt||'')+'</div></div>';
+        for(const r of e.replies||[]){
+          const isNew=!!seen&&(r.t||'')>seen;
+          if((r.t||'')>newest)newest=r.t||'';
+          h+='<div class="row them'+(isNew?' new':'')+'"><div class="bubble'+(isNew?' new':'')+'">'+md(r.text||'')+'</div></div>';
+          if(r.t&&r.t!==e.t)h+='<div class="meta">'+esc(clock(r.t))+'</div>';
+        }
+        if(e.status==='working')h+='<div class="row them"><div class="bubble typing" aria-label="working on it"><i></i><i></i><i></i></div></div><div class="meta">working on it</div>';
+      }
+      logEl.innerHTML=h;
+      if(firstLoad){
+        firstLoad=false;
+        const firstNew=logEl.querySelector('.row.them.new');
+        if(firstNew){const y=firstNew.getBoundingClientRect().top+window.scrollY-90;window.scrollTo(0,Math.max(0,y))}
+        else window.scrollTo(0,document.body.scrollHeight);
+      }else if(nearBottom){window.scrollTo(0,document.body.scrollHeight)}
+      // first visit: everything counts as read; later visits mark new replies read after a moment
+      if(newest&&newest>seen)setTimeout(()=>{try{localStorage.setItem(SEEN_KEY,newest)}catch(_){}},seen?4000:0);
+    }
+
+    function ago(){
+      if(!fetchedAt)return;
+      const s=Math.round((Date.now()-fetchedAt)/1000);
+      updatedEl.textContent=s<60?'just now':Math.round(s/60)+'m ago';
+    }
+
+    async function load(){
+      try{
+        const r=await fetch('/api/chat',{cache:'no-store',credentials:'same-origin'});
+        if(r.status===401){location.replace('/login?next=/tool/chat');return}
+        if(!r.ok)throw new Error(r.status);
+        const data=await r.json();
+        fetchedAt=Date.now();ago();
+        if(data.ts!==lastTs||firstLoad){lastTs=data.ts;render(data.log||[])}
+      }catch(_){updatedEl.textContent='offline'}
+    }
+    load();
+    setInterval(()=>{if(!document.hidden)load()},20000);
+    setInterval(ago,15000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+  })();
+  </script>
+</body>
+</html>
