@@ -2,74 +2,91 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>chat · Mauro Brito</title>
+  <title>chat | Mauro Brito</title>
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <script>try{if(localStorage.getItem('mb_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(_){}</script>
   <style>
-    :root{--fg:#141414;--fg2:#8a8a8e;--paper:#fdfdfb;--bar:rgba(253,253,251,.82);--border:rgba(0,0,0,.08);
-      --me:#3478f6;--me-fg:#fff;--them:#ececef;--accent:#3478f6;--code:rgba(0,0,0,.06)}
-    [data-theme="dark"]{--fg:#f0f0f2;--fg2:#8e8e93;--paper:#0e0e10;--bar:rgba(14,14,16,.82);--border:rgba(255,255,255,.1);
-      --me:#2f6fe4;--them:#1e1e22;--accent:#5a9fff;--code:rgba(255,255,255,.09)}
+    :root{--fg:#141414;--fg2:#4a4a50;--fg3:#8a8a90;--border:rgba(0,0,0,.10);--surface:rgba(0,0,0,.04);--nav-bg:rgba(255,255,255,.78);--paper:#fdfdfb;--accent:#3478f6;--accent-soft:rgba(52,120,246,.12)}
+    [data-theme="dark"]{--fg:#f0f0f2;--fg2:#b8b8bc;--fg3:#7c7c82;--border:rgba(255,255,255,.10);--surface:rgba(255,255,255,.04);--nav-bg:rgba(5,5,5,.80);--paper:#0e0e10;--accent:#5a9fff;--accent-soft:rgba(90,159,255,.14)}
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-    html{-webkit-text-size-adjust:100%}
-    body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;
-      background:var(--paper);color:var(--fg);font-size:16px;line-height:1.42;-webkit-font-smoothing:antialiased;min-height:100vh}
-    header{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
-      padding:calc(11px + env(safe-area-inset-top)) 16px 11px;background:var(--bar);
-      -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--border)}
-    header a{color:var(--accent);text-decoration:none;font-size:15px;justify-self:start}
-    header h1{font-size:15px;font-weight:600;letter-spacing:-.01em}
-    #updated{justify-self:end;font-size:12px;color:var(--fg2)}
-    main{max-width:720px;margin:0 auto;padding:6px 14px calc(48px + env(safe-area-inset-bottom))}
-    .day{font-size:12px;font-weight:600;color:var(--fg2);text-align:center;margin:26px 0 4px}
-    .stamp{font-size:11px;color:var(--fg2);text-align:center;margin:14px 0 6px}
-    .row{display:flex;margin:2px 0;position:relative}
-    .row.me{justify-content:flex-end}
-    .bubble{max-width:84%;padding:8px 13px;border-radius:19px;overflow-wrap:anywhere}
-    .me .bubble{background:var(--me);color:var(--me-fg);white-space:pre-wrap;border-bottom-right-radius:6px}
-    .them .bubble{background:var(--them);border-bottom-left-radius:6px}
-    .them .bubble.new{box-shadow:0 0 0 1.5px var(--accent)}
-    .row.them.new::before{content:"";position:absolute;left:-10px;top:14px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
-    .meta{font-size:11px;color:var(--fg2);margin:3px 8px 10px}
-    .me + .meta{text-align:right}
-    .bubble p{margin:0 0 .55em}
-    .bubble p:last-child,.bubble ul:last-child,.bubble ol:last-child,.bubble .tbl:last-child,.bubble pre:last-child{margin-bottom:0}
-    .bubble p.h{font-weight:600}
-    .bubble ul,.bubble ol{margin:0 0 .55em 1.15em}
-    .bubble li{margin:.12em 0}
-    .bubble li>ul,.bubble li>ol{margin-bottom:0}
-    .bubble strong{font-weight:600}
-    .bubble a{color:var(--accent);text-decoration:none}
-    .me .bubble a{color:inherit;text-decoration:underline}
-    .bubble code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;background:var(--code);padding:.08em .34em;border-radius:5px}
-    .bubble pre{background:var(--code);border-radius:10px;padding:9px 11px;overflow-x:auto;margin:0 0 .55em}
-    .bubble pre code{background:none;padding:0;font-size:.82em;white-space:pre}
-    .tbl{overflow-x:auto;margin:0 0 .55em}
-    .bubble table{border-collapse:collapse;font-size:.86em}
-    .bubble th,.bubble td{text-align:left;padding:3px 10px 3px 0;border-bottom:1px solid var(--border);vertical-align:top}
-    .bubble th{font-weight:600}
-    .typing{display:inline-flex;gap:4px;padding:12px 14px}
-    .typing i{width:7px;height:7px;border-radius:50%;background:var(--fg2);opacity:.35;animation:blink 1.4s infinite both}
-    .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
-    @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:.85}}
-    #empty{color:var(--fg2);text-align:center;margin-top:30vh;font-size:15px}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;color:var(--fg);font-size:15px;line-height:1.65;background:var(--paper);transition:background .35s,color .35s;min-height:100vh;overflow-x:hidden}
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 36px;height:52px;background:var(--nav-bg);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--border);transition:background .35s,border-color .35s}
+    .nav-left{display:flex;align-items:center;gap:20px}
+    .nav-center{display:flex;align-items:center;gap:22px;justify-content:center}
+    .nav-right{display:flex;align-items:center;justify-content:flex-end;gap:16px}
+    .nav-name{font-size:14px;font-weight:500;color:var(--fg);letter-spacing:-.01em;text-decoration:none}
+    .nav-links-group a{font-size:13px;color:var(--fg2);text-decoration:none;letter-spacing:.01em;transition:color .15s}
+    .nav-links-group a:hover{color:var(--fg)}
+    .saved-indicator{font-size:11px;color:var(--fg2);letter-spacing:.04em;opacity:.7}
+    .pill-toggle{position:relative;width:52px;height:28px;background:var(--surface);border:1px solid var(--border);border-radius:14px;cursor:pointer;transition:background .25s,border-color .25s;flex-shrink:0}
+    .pill-toggle::after{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:var(--fg2);top:3px;left:3px;transition:transform .25s,background .25s}
+    [data-theme="dark"] .pill-toggle::after{transform:translateX(24px);background:var(--fg)}
+    .pill-toggle:hover::after{background:var(--fg)}
+
+    main{max-width:860px;margin:0 auto;padding:84px 28px 80px}
+    .page-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:8px}
+    .page-head h1{font-size:20px;font-weight:600;letter-spacing:-.01em}
+    #summary{font-size:12px;color:var(--fg2)}
+    .day{display:flex;align-items:center;gap:12px;margin:30px 0 6px;font-size:12px;color:var(--fg3);letter-spacing:.02em}
+    .day::before,.day::after{content:'';flex:1;height:1px;background:var(--border)}
+    .msg{margin:18px 0}
+    .who{font-size:12px;color:var(--fg3);margin-bottom:4px;letter-spacing:.01em;display:flex;gap:8px;align-items:center}
+    .who b{font-weight:600;color:var(--fg2)}
+    .who .new{color:var(--accent);font-weight:600}
+    .me{display:flex;flex-direction:column;align-items:flex-end}
+    .me .text{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;max-width:78%;white-space:pre-wrap;overflow-wrap:anywhere}
+    .them .text{overflow-wrap:anywhere}
+    .them.unread .text{border-left:2px solid var(--accent);padding-left:12px}
+    .text p{margin:0 0 .6em}
+    .text p:last-child,.text ul:last-child,.text ol:last-child,.text .tbl:last-child,.text pre:last-child{margin-bottom:0}
+    .text p.h{font-weight:600}
+    .text ul,.text ol{margin:0 0 .6em 1.3em}
+    .text li{margin:.15em 0}
+    .text li>ul,.text li>ol{margin-bottom:0}
+    .text strong{font-weight:600}
+    .text a{color:var(--accent);text-decoration:none}
+    .text a:hover{text-decoration:underline}
+    .text code{font-family:'SF Mono',Menlo,Consolas,monospace;font-size:.86em;background:var(--surface);border:1px solid var(--border);padding:.05em .35em;border-radius:5px}
+    .text pre{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:0 0 .6em}
+    .text pre code{background:none;border:0;padding:0;white-space:pre}
+    .tbl{overflow-x:auto;margin:0 0 .6em}
+    .text table{border-collapse:collapse;font-size:.92em}
+    .text th,.text td{text-align:left;padding:4px 14px 4px 0;border-bottom:1px solid var(--border);vertical-align:top}
+    .text th{font-weight:600}
+    .working{font-size:13px;color:var(--fg2);display:flex;align-items:center;gap:8px}
+    .working i{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.4s ease-in-out infinite}
+    @keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+    #empty{color:var(--fg2);text-align:center;margin-top:20vh}
+    @media(max-width:520px){nav{padding:0 16px}main{padding:76px 16px 60px}.me .text{max-width:92%}.nav-links-group{display:none}}
   </style>
 </head>
 <body>
-  <header>
-    <a href="/">‹ home</a>
-    <h1>chat</h1>
-    <span id="updated"></span>
-  </header>
-  <main id="log" role="log" aria-live="polite"></main>
+  <nav>
+    <div class="nav-left"><a class="nav-name" href="/">mauro brito</a></div>
+    <div class="nav-center"><div class="nav-links-group"><a href="/">← back</a></div></div>
+    <div class="nav-right">
+      <span class="saved-indicator" id="updated"></span>
+      <button class="pill-toggle" id="themeToggle" aria-label="Toggle theme"></button>
+    </div>
+  </nav>
+  <main>
+    <div class="page-head"><h1>chat</h1><span id="summary"></span></div>
+    <div id="log" role="log" aria-live="polite"></div>
+  </main>
   <script>
   (function(){
     'use strict';
-    const logEl=document.getElementById('log'), updatedEl=document.getElementById('updated');
+    const logEl=document.getElementById('log'), updatedEl=document.getElementById('updated'), summaryEl=document.getElementById('summary');
     const SEEN_KEY='mb_chat_seen';
-    let lastTs=0, firstLoad=true, fetchedAt=0;
+    let lastTs=null, firstLoad=true, fetchedAt=0;
+
+    document.getElementById('themeToggle').addEventListener('click',()=>{
+      const dark=document.documentElement.getAttribute('data-theme')!=='dark';
+      document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+      try{localStorage.setItem('mb_theme',dark?'dark':'light')}catch(_){}
+    });
 
     function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
     function inline(s){
@@ -121,46 +138,48 @@
 
     // times are stored as "YYYY-MM-DD HH:MM" (Central time) and shown as written
     function parts(t){const m=/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(t||'');return m?m.slice(1).map(Number):null}
-    function clock(t){const p=parts(t);if(!p)return t||'';const h=p[3]%12||12;return h+':'+String(p[4]).padStart(2,'0')+(p[3]<12?' AM':' PM')}
-    function dayName(t){const p=parts(t);if(!p)return '';const d=new Date(p[0],p[1]-1,p[2]);
-      return d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}
+    function clock(t){const p=parts(t);if(!p)return t||'';const h=p[3]%12||12;return h+':'+String(p[4]).padStart(2,'0')+(p[3]<12?' am':' pm')}
+    function dayName(t){const p=parts(t);if(!p)return '';return new Date(p[0],p[1]-1,p[2]).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}).toLowerCase()}
 
     function render(entries){
       const seen=(function(){try{return localStorage.getItem(SEEN_KEY)||''}catch(_){return ''}})();
-      const nearBottom=window.innerHeight+window.scrollY>=document.body.scrollHeight-80;
+      const nearBottom=window.innerHeight+window.scrollY>=document.body.scrollHeight-120;
       entries=entries.slice().sort((a,b)=>(a.t||'').localeCompare(b.t||''));
-      if(!entries.length){logEl.innerHTML='<p id="empty">nothing here yet</p>';return}
-      let h='',day='',newest='';
+      if(!entries.length){logEl.innerHTML='<p id="empty">nothing here yet</p>';summaryEl.textContent='';return}
+      let h='',day='',newest='',unread=0,working=0;
       for(const e of entries){
         const d=(e.t||'').slice(0,10);
         if(d!==day){day=d;h+='<div class="day">'+esc(dayName(e.t))+'</div>'}
-        h+='<div class="stamp">'+esc(clock(e.t))+'</div>';
-        h+='<div class="row me"><div class="bubble">'+esc(e.prompt||'')+'</div></div>';
+        h+='<div class="msg me"><div class="who">'+esc(clock(e.t))+' <b>you</b></div><div class="text">'+esc(e.prompt||'')+'</div></div>';
         for(const r of e.replies||[]){
           const isNew=!!seen&&(r.t||'')>seen;
+          if(isNew)unread++;
           if((r.t||'')>newest)newest=r.t||'';
-          h+='<div class="row them'+(isNew?' new':'')+'"><div class="bubble'+(isNew?' new':'')+'">'+md(r.text||'')+'</div></div>';
-          if(r.t&&r.t!==e.t)h+='<div class="meta">'+esc(clock(r.t))+'</div>';
+          h+='<div class="msg them'+(isNew?' unread':'')+'"><div class="who"><b>claude</b> '+esc(clock(r.t))+(isNew?' <span class="new">new</span>':'')+'</div><div class="text">'+md(r.text||'')+'</div></div>';
         }
-        if(e.status==='working')h+='<div class="row them"><div class="bubble typing" aria-label="working on it"><i></i><i></i><i></i></div></div><div class="meta">working on it</div>';
+        if(e.status==='working'){working++;h+='<div class="msg them"><div class="working"><i></i>working on it</div></div>'}
       }
       logEl.innerHTML=h;
+      const bits=[];
+      if(unread)bits.push(unread+' new');
+      if(working)bits.push(working+' in progress');
+      bits.push(entries.length+' requests');
+      summaryEl.textContent=bits.join(' · ');
       if(firstLoad){
         firstLoad=false;
-        const firstNew=logEl.querySelector('.row.them.new');
-        if(firstNew){const y=firstNew.getBoundingClientRect().top+window.scrollY-90;window.scrollTo(0,Math.max(0,y))}
+        const firstNew=logEl.querySelector('.them.unread');
+        if(firstNew){window.scrollTo(0,Math.max(0,firstNew.getBoundingClientRect().top+window.scrollY-110))}
         else window.scrollTo(0,document.body.scrollHeight);
       }else if(nearBottom){window.scrollTo(0,document.body.scrollHeight)}
-      // first visit: everything counts as read; later visits mark new replies read after a moment
-      if(newest&&newest>seen)setTimeout(()=>{try{localStorage.setItem(SEEN_KEY,newest)}catch(_){}},seen?4000:0);
+      // the first visit counts everything as read; later visits mark new answers read after a few seconds
+      if(newest&&newest>seen)setTimeout(()=>{try{localStorage.setItem(SEEN_KEY,newest)}catch(_){}},seen?5000:0);
     }
 
     function ago(){
       if(!fetchedAt)return;
       const s=Math.round((Date.now()-fetchedAt)/1000);
-      updatedEl.textContent=s<60?'just now':Math.round(s/60)+'m ago';
+      updatedEl.textContent=s<60?'updated just now':'updated '+Math.round(s/60)+'m ago';
     }
-
     async function load(){
       try{
         const r=await fetch('/api/chat',{cache:'no-store',credentials:'same-origin'});
@@ -168,7 +187,7 @@
         if(!r.ok)throw new Error(r.status);
         const data=await r.json();
         fetchedAt=Date.now();ago();
-        if(data.ts!==lastTs||firstLoad){lastTs=data.ts;render(data.log||[])}
+        if(data.ts!==lastTs){lastTs=data.ts;render(data.log||[])}
       }catch(_){updatedEl.textContent='offline'}
     }
     load();
@@ -177,5 +196,6 @@
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
   })();
   </script>
+  <script src="/site.js"></script>
 </body>
 </html>
